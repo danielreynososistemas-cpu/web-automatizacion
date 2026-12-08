@@ -13,6 +13,7 @@ HTML_TEMPLATE = """
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NTB | Sistemas a Medida Córdoba — Automatización Web y WhatsApp</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%2338bdf8' font-family='Arial,sans-serif' font-size='24' font-weight='bold'%3ENTB%3C/text%3E%3C/svg%3E">
     <style>
         :root {
             --bg: #0f172a;
@@ -73,6 +74,9 @@ HTML_TEMPLATE = """
             text-decoration: none;
             padding: 12px 22px;
             border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.98rem;
             transition: all 0.2s ease;
             text-align: center;
         }
@@ -194,13 +198,55 @@ HTML_TEMPLATE = """
             border-radius: 50%;
             margin-bottom: 12px;
         }
+        .quick-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px 24px;
+            margin: 35px 0 25px;
+        }
+        .quick-box h2 {
+            font-size: 1.55rem;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .quick-box > p {
+            color: var(--muted);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .quick-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            align-items: end;
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .field label {
+            font-size: 0.88rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .field select,
+        .field input {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 11px 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+        }
         .cta-box {
             background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
             border: 1px solid var(--accent);
             border-radius: 14px;
             padding: 40px 25px;
             text-align: center;
-            margin: 30px 0 50px;
+            margin: 25px 0 50px;
         }
         .cta-box h2 {
             margin-bottom: 12px;
@@ -344,6 +390,36 @@ HTML_TEMPLATE = """
             </div>
         </section>
 
+        <section class="quick-box">
+            <h2>Armá tu consulta en 15 segundos</h2>
+            <p>Elegí tu rubro y qué querés resolver; te preparamos el mensaje directo para WhatsApp.</p>
+            <form class="quick-form" id="wspForm">
+                <div class="field">
+                    <label for="rubro">Rubro</label>
+                    <select id="rubro">
+                        <option value="Empresa o Distribuidora">Empresa o Distribuidora</option>
+                        <option value="Clínica o Centro de Salud">Clínica o Centro de Salud</option>
+                        <option value="Comercio o Gran Kiosco">Comercio o Gran Kiosco</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="objetivo">Prioridad principal</label>
+                    <select id="objetivo">
+                        <option value="automatizar pedidos y atención por WhatsApp">Pedidos y atención por WhatsApp</option>
+                        <option value="ordenar turnos y recordatorios">Turnos y recordatorios</option>
+                        <option value="controlar stock, caja y ventas">Control de stock, caja y ventas</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="nombre">Tu nombre o negocio (opcional)</label>
+                    <input type="text" id="nombre" placeholder="Ej: Distribuidora Sur">
+                </div>
+                <div class="field">
+                    <button type="submit" class="btn-wsp">Abrir en WhatsApp</button>
+                </div>
+            </form>
+        </section>
+
         <div class="cta-box">
             <h2>¿Querés ver cómo quedaría en tu negocio?</h2>
             <p>Escribinos por WhatsApp, contanos qué rubro tenés y te mostramos una demostración práctica sin compromiso.</p>
@@ -361,6 +437,19 @@ HTML_TEMPLATE = """
     <a class="float-wsp" href="https://wa.me/{{ wsp }}?text=Hola%20Daniel%2C%20vengo%20de%20la%20web%20de%20NTB%20Sistemas%20y%20quiero%20hacer%20una%20consulta" target="_blank">
         💬 WhatsApp
     </a>
+
+    <script>
+        document.getElementById("wspForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            const rubro = document.getElementById("rubro").value;
+            const objetivo = document.getElementById("objetivo").value;
+            const nombre = document.getElementById("nombre").value.trim();
+            const origen = nombre ? ` (${nombre})` : "";
+            const texto = `Hola Daniel, soy de ${rubro}${origen} y me gustaría consultar para ${objetivo}.`;
+            const url = `https://wa.me/{{ wsp }}?text=${encodeURIComponent(texto)}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+        });
+    </script>
 
 </body>
 </html>
