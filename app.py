@@ -3,7 +3,7 @@ from flask import Flask, render_template_string
 
 app = Flask(__name__)
 
-# Cambiá este número por tu WhatsApp real (549 + 351 + número)
+# Número de WhatsApp comercial (549 + código de área + número)
 WHATSAPP_NUMERO = "5493512412225"
 
 HTML_TEMPLATE = """
@@ -12,7 +12,7 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistemas a Medida Córdoba | Automatización por WhatsApp y Web</title>
+    <title>NTB | Sistemas a Medida Córdoba — Automatización Web y WhatsApp</title>
     <style>
         :root {
             --bg: #0f172a;
@@ -47,14 +47,22 @@ HTML_TEMPLATE = """
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 12px;
         }
         .brand {
-            font-size: 1.25rem;
-            font-weight: 700;
+            font-size: 1.3rem;
+            font-weight: 800;
             color: var(--text);
+            letter-spacing: -0.5px;
         }
-        .brand span {
+        .brand .ntb {
+            background: var(--accent);
+            color: var(--bg);
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-right: 6px;
+        }
+        .brand span.city {
             color: var(--accent);
         }
         .btn-wsp {
@@ -65,11 +73,30 @@ HTML_TEMPLATE = """
             text-decoration: none;
             padding: 12px 22px;
             border-radius: 8px;
-            transition: background 0.2s;
+            transition: all 0.2s ease;
+            text-align: center;
         }
         .btn-wsp:hover {
             background-color: var(--primary-hover);
             color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            display: block;
+            margin-top: 18px;
+            padding: 10px 16px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .btn-outline:hover {
+            background: var(--accent);
+            color: var(--bg);
         }
         .hero {
             padding: 65px 0 50px;
@@ -119,6 +146,9 @@ HTML_TEMPLATE = """
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 25px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
         .card h3 {
             color: var(--accent);
@@ -181,9 +211,28 @@ HTML_TEMPLATE = """
             max-width: 620px;
             margin: 0 auto 25px;
         }
+        .float-wsp {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            background-color: var(--primary);
+            color: #052e16;
+            font-weight: 700;
+            padding: 14px 20px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            transition: transform 0.2s;
+        }
+        .float-wsp:hover {
+            transform: scale(1.05);
+            background-color: var(--primary-hover);
+            color: #fff;
+        }
         footer {
             border-top: 1px solid var(--border);
-            padding: 25px 0;
+            padding: 25px 0 80px;
             text-align: center;
             color: var(--muted);
             font-size: 0.9rem;
@@ -197,14 +246,14 @@ HTML_TEMPLATE = """
 
     <div class="container">
         <header>
-            <div class="brand">Sistemas a Medida <span>Córdoba</span></div>
-            <a class="btn-wsp" href="https://wa.me/{{ wsp }}?text=Hola%2C%20quisiera%20consultar%20por%20un%20sistema%20a%20medida" target="_blank">
+            <div class="brand"><span class="ntb">NTB</span> Sistemas a Medida <span class="city">Córdoba</span></div>
+            <a class="btn-wsp" href="https://wa.me/{{ wsp }}?text=Hola%20Daniel%2C%20quisiera%20consultar%20por%20un%20sistema%20a%20medida" target="_blank">
                 Consultar por WhatsApp
             </a>
         </header>
 
         <section class="hero">
-            <div class="badge">Córdoba Capital y atención remota</div>
+            <div class="badge">Córdoba Capital, Interior y atención remota</div>
             <h1>Automatización de Ventas y Gestión por WhatsApp y Web</h1>
             <p>
                 Desarrollamos sistemas simples, rápidos y a medida para que empresas, centros de salud y comercios ordenen sus pedidos, turnos y operaciones diarias sin perder tiempo.
@@ -220,33 +269,48 @@ HTML_TEMPLATE = """
             
             <div class="grid">
                 <div class="card">
-                    <h3>Empresas y Distribuidoras</h3>
-                    <p>Centralizá pedidos, consultas y seguimiento operativo en tiempo real.</p>
-                    <ul>
-                        <li>Toma de pedidos y consultas por WhatsApp</li>
-                        <li>Panel web de control y estados</li>
-                        <li>Menos errores y menos planillas sueltas</li>
-                    </ul>
+                    <div>
+                        <h3>Empresas y Distribuidoras</h3>
+                        <p>Centralizá pedidos, stock y seguimiento operativo en tiempo real.</p>
+                        <ul>
+                            <li>Toma de pedidos y consultas por WhatsApp</li>
+                            <li>Panel web de control, stock y cuentas corrientes</li>
+                            <li>Menos errores y menos planillas sueltas</li>
+                        </ul>
+                    </div>
+                    <a class="btn-outline" href="https://wa.me/{{ wsp }}?text=Hola%2C%20tengo%20una%20empresa%2Fdistribuidora%20y%20quiero%20consultar%20por%20un%20sistema" target="_blank">
+                        Consultar para Empresas
+                    </a>
                 </div>
 
                 <div class="card">
-                    <h3>Centros de Salud y Clínicas</h3>
-                    <p>Ordená la agenda de profesionales y reducí las ausencias de pacientes.</p>
-                    <ul>
-                        <li>Turnero web simple y accesible</li>
-                        <li>Confirmación y recordatorios por WhatsApp</li>
-                        <li>Panel ágil para recepción</li>
-                    </ul>
+                    <div>
+                        <h3>Centros de Salud y Clínicas</h3>
+                        <p>Ordená la agenda de profesionales y reducí las ausencias de pacientes.</p>
+                        <ul>
+                            <li>Turnero web simple y accesible</li>
+                            <li>Confirmación y recordatorios por WhatsApp</li>
+                            <li>Panel ágil para recepción y caja</li>
+                        </ul>
+                    </div>
+                    <a class="btn-outline" href="https://wa.me/{{ wsp }}?text=Hola%2C%20tengo%20un%20centro%20de%20salud%2Fcl%C3%ADnica%20y%20quiero%20consultar%20por%20el%20turnero" target="_blank">
+                        Consultar para Clínicas
+                    </a>
                 </div>
 
                 <div class="card">
-                    <h3>Comercios y Grandes Kioscos</h3>
-                    <p>Herramientas prácticas para vender más rápido y controlar la diaria.</p>
-                    <ul>
-                        <li>Pedidos rápidos o catálogo por WhatsApp</li>
-                        <li>Control de movimientos, clientes o fiado</li>
-                        <li>Fácil de usar desde celular o PC</li>
-                    </ul>
+                    <div>
+                        <h3>Comercios y Grandes Kioscos</h3>
+                        <p>Herramientas prácticas para vender más rápido y controlar la diaria.</p>
+                        <ul>
+                            <li>Punto de venta ágil y catálogo por WhatsApp</li>
+                            <li>Control de caja por turno, stock y fiado</li>
+                            <li>Monitoreo remoto desde celular o PC</li>
+                        </ul>
+                    </div>
+                    <a class="btn-outline" href="https://wa.me/{{ wsp }}?text=Hola%2C%20tengo%20un%20comercio%2Fkiosco%20y%20quiero%20consultar%20por%20un%20sistema" target="_blank">
+                        Consultar para Comercios
+                    </a>
                 </div>
             </div>
         </section>
@@ -257,19 +321,25 @@ HTML_TEMPLATE = """
             
             <div class="steps">
                 <div class="card">
-                    <div class="step-num">1</div>
-                    <h3>Relevamos tu necesidad</h3>
-                    <p>Charlamos 15 minutos para detectar dónde hoy perdés tiempo, mensajes o ventas.</p>
+                    <div>
+                        <div class="step-num">1</div>
+                        <h3>Relevamos tu necesidad</h3>
+                        <p>Charlamos 15 minutos para detectar dónde hoy perdés tiempo, mensajes o ventas.</p>
+                    </div>
                 </div>
                 <div class="card">
-                    <div class="step-num">2</div>
-                    <h3>Armamos tu sistema</h3>
-                    <p>Construimos la web y la integración con WhatsApp adaptadas exactamente a tu forma de trabajar.</p>
+                    <div>
+                        <div class="step-num">2</div>
+                        <h3>Armamos tu sistema</h3>
+                        <p>Construimos la web y la integración con WhatsApp adaptadas exactamente a tu forma de trabajar.</p>
+                    </div>
                 </div>
                 <div class="card">
-                    <div class="step-num">3</div>
-                    <h3>Salís operando</h3>
-                    <p>Lo probás en funcionamiento real, ajustamos detalles y contás con soporte técnico directo.</p>
+                    <div>
+                        <div class="step-num">3</div>
+                        <h3>Salís operando</h3>
+                        <p>Lo probás en funcionamiento real, ajustamos detalles y contás con soporte técnico directo.</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -277,16 +347,20 @@ HTML_TEMPLATE = """
         <div class="cta-box">
             <h2>¿Querés ver cómo quedaría en tu negocio?</h2>
             <p>Escribinos por WhatsApp, contanos qué rubro tenés y te mostramos una demostración práctica sin compromiso.</p>
-            <a class="btn-wsp" href="https://wa.me/{{ wsp }}?text=Hola%20Daniel%2C%20te%20escribo%20desde%20la%20web%20de%20Sistemas%20a%20Medida%20C%C3%B3rdoba" target="_blank">
+            <a class="btn-wsp" href="https://wa.me/{{ wsp }}?text=Hola%20Daniel%2C%20te%20escribo%20desde%20la%20web%20de%20NTB%20Sistemas%20a%20Medida%20C%C3%B3rdoba" target="_blank">
                 Hablar ahora por WhatsApp
             </a>
         </div>
 
         <footer>
-            <p><strong>Sistemas a Medida Córdoba</strong> — Automatización de Ventas y Gestión por WhatsApp y Web</p>
+            <p><strong>NTB — Sistemas a Medida Córdoba</strong> — Automatización de Ventas y Gestión por WhatsApp y Web</p>
             <p>Desarrollo Full-Stack • Córdoba, Argentina</p>
         </footer>
     </div>
+
+    <a class="float-wsp" href="https://wa.me/{{ wsp }}?text=Hola%20Daniel%2C%20vengo%20de%20la%20web%20de%20NTB%20Sistemas%20y%20quiero%20hacer%20una%20consulta" target="_blank">
+        💬 WhatsApp
+    </a>
 
 </body>
 </html>
@@ -298,4 +372,4 @@ def home():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=True)
+    app.run(host="0.0.0.0", port=port, debug=False)
