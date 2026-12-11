@@ -1,10 +1,50 @@
 import os
+from urllib.parse import quote
 from flask import Flask, render_template_string
 
 app = Flask(__name__)
 
-# Número de WhatsApp comercial (549 + código de área + número)
-WHATSAPP_NUMERO = "5493512412225"
+# Configuración de contacto (Reemplazar por el número real con código de país sin +)
+WHATSAPP_NUMBER = os.environ.get("WHATSAPP_NUMBER", "5493510000000")
+
+SOLUCIONES = [
+    {
+        "icono": "🏭",
+        "titulo": "Empresas y Distribuidoras",
+        "subtitulo": "Control operativo integral y trazabilidad",
+        "beneficios": [
+            "Control de stock y múltiples depósitos en tiempo real.",
+            "Gestión ágil de pedidos, remitos y listas de precios diferenciadas.",
+            "Cuentas corrientes de clientes y proveedores con alertas de vencimiento.",
+            "Reportes gerenciales de rentabilidad y ventas por vendedor o zona.",
+        ],
+        "mensaje_wsp": "Hola NTB! Tengo una empresa/distribuidora en Córdoba y me interesa consultar por un sistema de gestión a medida.",
+    },
+    {
+        "icono": "🏥",
+        "titulo": "Clínicas y Centros de Salud",
+        "subtitulo": "Menos ausentismo y administración ordenada",
+        "beneficios": [
+            "Agenda digital de turnos multi-profesional y por especialidad.",
+            "Recordatorios automáticos por WhatsApp para reducir ausencias.",
+            "Historias clínicas digitales centralizadas y seguras.",
+            "Control de caja diaria, liquidación de profesionales y obras sociales.",
+        ],
+        "mensaje_wsp": "Hola NTB! Me interesa conocer el sistema para clínicas y centros de salud (turnos, WhatsApp y caja).",
+    },
+    {
+        "icono": "🏪",
+        "titulo": "Comercios y Grandes Kioscos",
+        "subtitulo": "Velocidad en mostrador y control total",
+        "beneficios": [
+            "Punto de venta (POS) ultra rápido con lector de código de barras.",
+            "Alertas automáticas de stock mínimo y reposición inteligente.",
+            "Control estricto de caja por turno y arqueo ciego.",
+            "Monitoreo remoto de ventas y movimientos en vivo desde el celular.",
+        ],
+        "mensaje_wsp": "Hola NTB! Tengo un comercio y busco un sistema rápido de punto de venta y control remoto.",
+    },
+]
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>
@@ -12,453 +52,474 @@ HTML_TEMPLATE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NTB | Sistemas a Medida Córdoba — Automatización Web y WhatsApp</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%2338bdf8' font-family='Arial,sans-serif' font-size='24' font-weight='bold'%3ENTB%3C/text%3E%3C/svg%3E">
+    <title>NTB — Sistemas a Medida Córdoba | Software de Gestión y Automatización</title>
+    <meta name="description" content="Desarrollo de software de gestión a medida, control de stock, turnos médicos y punto de venta para negocios en Córdoba Capital e interior.">
     <style>
         :root {
-            --bg: #0f172a;
-            --card: #1e293b;
-            --text: #f8fafc;
-            --muted: #94a3b8;
-            --primary: #22c55e;
-            --primary-hover: #16a34a;
+            --bg-main: #0b1120;
+            --bg-card: #131c31;
+            --bg-card-hover: #19243e;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --whatsapp: #22c55e;
+            --whatsapp-hover: #16a34a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
             --accent: #38bdf8;
-            --border: #334155;
         }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            background-color: var(--bg);
-            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
             line-height: 1.6;
         }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
         .container {
-            max-width: 1050px;
+            width: 100%;
+            max-width: 1140px;
             margin: 0 auto;
             padding: 0 20px;
         }
+
+        /* Navbar */
         header {
-            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(11, 17, 32, 0.9);
+            backdrop-filter: blur(10px);
             border-bottom: 1px solid var(--border);
+        }
+
+        .nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
+            height: 72px;
         }
+
         .brand {
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             font-weight: 800;
-            color: var(--text);
             letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
-        .brand .ntb {
-            background: var(--accent);
-            color: var(--bg);
-            padding: 2px 8px;
+
+        .brand-badge {
+            background: var(--primary);
+            color: #fff;
+            padding: 3px 8px;
             border-radius: 6px;
-            margin-right: 6px;
+            font-size: 0.85rem;
         }
-        .brand span.city {
-            color: var(--accent);
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
         }
-        .btn-wsp {
-            display: inline-block;
-            background-color: var(--primary);
-            color: #052e16;
-            font-weight: 700;
-            text-decoration: none;
+
+        .nav-links a.link {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a.link:hover {
+            color: var(--text-main);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
             padding: 12px 22px;
             border-radius: 8px;
-            border: none;
-            cursor: pointer;
-            font-size: 0.98rem;
+            font-weight: 600;
+            font-size: 0.95rem;
             transition: all 0.2s ease;
-            text-align: center;
+            cursor: pointer;
+            border: none;
         }
+
+        .btn-wsp {
+            background-color: var(--whatsapp);
+            color: #052e16;
+        }
+
         .btn-wsp:hover {
-            background-color: var(--primary-hover);
-            color: #ffffff;
+            background-color: var(--whatsapp-hover);
+            color: #fff;
             transform: translateY(-1px);
         }
+
         .btn-outline {
-            display: block;
-            margin-top: 18px;
-            padding: 10px 16px;
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-align: center;
-            transition: all 0.2s ease;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-main);
         }
+
         .btn-outline:hover {
-            background: var(--accent);
-            color: var(--bg);
+            border-color: var(--accent);
+            background: var(--bg-card-hover);
         }
+
+        /* Hero */
         .hero {
-            padding: 65px 0 50px;
+            padding: 84px 0 72px;
             text-align: center;
+            background: radial-gradient(circle at top center, rgba(59, 130, 246, 0.15), transparent 60%);
         }
-        .badge {
+
+        .location-pill {
             display: inline-block;
-            background: rgba(56, 189, 248, 0.15);
+            background: rgba(56, 189, 248, 0.1);
             color: var(--accent);
+            border: 1px solid rgba(56, 189, 248, 0.25);
             padding: 6px 14px;
-            border-radius: 20px;
+            border-radius: 999px;
             font-size: 0.85rem;
             font-weight: 600;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
         }
+
         .hero h1 {
-            font-size: 2.4rem;
-            line-height: 1.2;
-            margin-bottom: 18px;
+            font-size: clamp(2rem, 4.5vw, 3.3rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -1px;
+            max-width: 850px;
+            margin: 0 auto 20px;
         }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
         .hero p {
-            color: var(--muted);
-            font-size: 1.15rem;
-            max-width: 720px;
-            margin: 0 auto 30px;
+            color: var(--text-muted);
+            font-size: 1.125rem;
+            max-width: 680px;
+            margin: 0 auto 36px;
         }
-        .section {
-            padding: 45px 0;
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
         }
-        .section-title {
+
+        /* Sections */
+        section {
+            padding: 72px 0;
+        }
+
+        .section-header {
             text-align: center;
-            font-size: 1.75rem;
-            margin-bottom: 10px;
+            max-width: 680px;
+            margin: 0 auto 48px;
         }
-        .section-sub {
-            text-align: center;
-            color: var(--muted);
-            margin-bottom: 35px;
+
+        .section-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
         }
-        .grid {
+
+        .section-header p {
+            color: var(--text-muted);
+        }
+
+        /* Cards Grid */
+        .grid-3 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+            gap: 24px;
         }
+
         .card {
-            background: var(--card);
+            background: var(--bg-card);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 25px;
+            border-radius: 14px;
+            padding: 30px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            transition: transform 0.2s, border-color 0.2s;
         }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .card-icon {
+            font-size: 2.2rem;
+            margin-bottom: 16px;
+        }
+
         .card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 6px;
+        }
+
+        .card-sub {
             color: var(--accent);
-            margin-bottom: 12px;
-            font-size: 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 20px;
         }
-        .card p {
-            color: var(--muted);
-            font-size: 0.96rem;
-            margin-bottom: 14px;
-        }
+
         .card ul {
             list-style: none;
-            color: var(--text);
-            font-size: 0.92rem;
+            margin-bottom: 28px;
         }
+
         .card ul li {
-            margin-bottom: 8px;
-            padding-left: 18px;
             position: relative;
-        }
-        .card ul li::before {
-            content: "✓";
-            color: var(--primary);
-            position: absolute;
-            left: 0;
-            font-weight: bold;
-        }
-        .steps {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-        }
-        .step-num {
-            display: inline-block;
-            background: var(--accent);
-            color: var(--bg);
-            font-weight: 800;
-            width: 32px;
-            height: 32px;
-            line-height: 32px;
-            text-align: center;
-            border-radius: 50%;
+            padding-left: 22px;
             margin-bottom: 12px;
-        }
-        .quick-box {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 32px 24px;
-            margin: 35px 0 25px;
-        }
-        .quick-box h2 {
-            font-size: 1.55rem;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-        .quick-box > p {
-            color: var(--muted);
-            text-align: center;
-            margin-bottom: 24px;
-        }
-        .quick-form {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            align-items: end;
-        }
-        .field {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .field label {
-            font-size: 0.88rem;
-            color: var(--muted);
-            font-weight: 600;
-        }
-        .field select,
-        .field input {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 11px 12px;
-            border-radius: 8px;
+            color: #cbd5e1;
             font-size: 0.95rem;
         }
+
+        .card ul li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--whatsapp);
+            font-weight: bold;
+        }
+
+        .card .btn {
+            width: 100%;
+        }
+
+        /* Diferenciales */
+        .features-strip {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .feature-item h4 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .feature-item p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* CTA Final */
         .cta-box {
             background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-            border: 1px solid var(--accent);
-            border-radius: 14px;
-            padding: 40px 25px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 16px;
+            padding: 48px 32px;
             text-align: center;
-            margin: 25px 0 50px;
         }
+
         .cta-box h2 {
-            margin-bottom: 12px;
-            font-size: 1.8rem;
+            font-size: 1.9rem;
+            margin-bottom: 14px;
         }
+
         .cta-box p {
-            color: var(--muted);
-            max-width: 620px;
-            margin: 0 auto 25px;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 28px;
         }
-        .float-wsp {
-            position: fixed;
-            bottom: 22px;
-            right: 22px;
-            background-color: var(--primary);
-            color: #052e16;
-            font-weight: 700;
-            padding: 14px 20px;
-            border-radius: 50px;
-            text-decoration: none;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-            z-index: 999;
-            transition: transform 0.2s;
-        }
-        .float-wsp:hover {
-            transform: scale(1.05);
-            background-color: var(--primary-hover);
-            color: #fff;
-        }
+
+        /* Footer */
         footer {
             border-top: 1px solid var(--border);
-            padding: 25px 0 80px;
+            padding: 32px 0;
             text-align: center;
-            color: var(--muted);
+            color: var(--text-muted);
             font-size: 0.9rem;
         }
-        @media (max-width: 600px) {
-            .hero h1 { font-size: 1.85rem; }
+
+        @media (max-width: 640px) {
+            .nav-links a.link {
+                display: none;
+            }
+            .hero {
+                padding: 56px 0 48px;
+            }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <header>
-            <div class="brand"><span class="ntb">NTB</span> Sistemas a Medida <span class="city">Córdoba</span></div>
-            <a class="btn-wsp" href="https://wa.me/{{ wsp }}?text=Hola%20Daniel%2C%20quisiera%20consultar%20por%20un%20sistema%20a%20medida" target="_blank">
-                Consultar por WhatsApp
+    <header>
+        <div class="container nav">
+            <a href="#" class="brand">
+                <span class="brand-badge">NTB</span>
+                <span>Sistemas a Medida</span>
             </a>
-        </header>
-
-        <section class="hero">
-            <div class="badge">Córdoba Capital, Interior y atención remota</div>
-            <h1>Automatización de Ventas y Gestión por WhatsApp y Web</h1>
-            <p>
-                Desarrollamos sistemas simples, rápidos y a medida para que empresas, centros de salud y comercios ordenen sus pedidos, turnos y operaciones diarias sin perder tiempo.
-            </p>
-            <a class="btn-wsp" href="https://wa.me/{{ wsp }}?text=Hola%2C%20quiero%20ver%20una%20demo%20de%20c%C3%B3mo%20funciona%20el%20sistema" target="_blank">
-                Pedir demo de 1 minuto por WhatsApp
-            </a>
-        </section>
-
-        <section class="section">
-            <h2 class="section-title">Soluciones según tu actividad</h2>
-            <p class="section-sub">Adaptamos la tecnología al ritmo real de tu negocio, sin sistemas enlatados ni vueltas.</p>
-            
-            <div class="grid">
-                <div class="card">
-                    <div>
-                        <h3>Empresas y Distribuidoras</h3>
-                        <p>Centralizá pedidos, stock y seguimiento operativo en tiempo real.</p>
-                        <ul>
-                            <li>Toma de pedidos y consultas por WhatsApp</li>
-                            <li>Panel web de control, stock y cuentas corrientes</li>
-                            <li>Menos errores y menos planillas sueltas</li>
-                        </ul>
-                    </div>
-                    <a class="btn-outline" href="https://wa.me/{{ wsp }}?text=Hola%2C%20tengo%20una%20empresa%2Fdistribuidora%20y%20quiero%20consultar%20por%20un%20sistema" target="_blank">
-                        Consultar para Empresas
-                    </a>
-                </div>
-
-                <div class="card">
-                    <div>
-                        <h3>Centros de Salud y Clínicas</h3>
-                        <p>Ordená la agenda de profesionales y reducí las ausencias de pacientes.</p>
-                        <ul>
-                            <li>Turnero web simple y accesible</li>
-                            <li>Confirmación y recordatorios por WhatsApp</li>
-                            <li>Panel ágil para recepción y caja</li>
-                        </ul>
-                    </div>
-                    <a class="btn-outline" href="https://wa.me/{{ wsp }}?text=Hola%2C%20tengo%20un%20centro%20de%20salud%2Fcl%C3%ADnica%20y%20quiero%20consultar%20por%20el%20turnero" target="_blank">
-                        Consultar para Clínicas
-                    </a>
-                </div>
-
-                <div class="card">
-                    <div>
-                        <h3>Comercios y Grandes Kioscos</h3>
-                        <p>Herramientas prácticas para vender más rápido y controlar la diaria.</p>
-                        <ul>
-                            <li>Punto de venta ágil y catálogo por WhatsApp</li>
-                            <li>Control de caja por turno, stock y fiado</li>
-                            <li>Monitoreo remoto desde celular o PC</li>
-                        </ul>
-                    </div>
-                    <a class="btn-outline" href="https://wa.me/{{ wsp }}?text=Hola%2C%20tengo%20un%20comercio%2Fkiosco%20y%20quiero%20consultar%20por%20un%20sistema" target="_blank">
-                        Consultar para Comercios
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <section class="section">
-            <h2 class="section-title">Cómo trabajamos</h2>
-            <p class="section-sub">Un proceso claro, directo y con acompañamiento real.</p>
-            
-            <div class="steps">
-                <div class="card">
-                    <div>
-                        <div class="step-num">1</div>
-                        <h3>Relevamos tu necesidad</h3>
-                        <p>Charlamos 15 minutos para detectar dónde hoy perdés tiempo, mensajes o ventas.</p>
-                    </div>
-                </div>
-                <div class="card">
-                    <div>
-                        <div class="step-num">2</div>
-                        <h3>Armamos tu sistema</h3>
-                        <p>Construimos la web y la integración con WhatsApp adaptadas exactamente a tu forma de trabajar.</p>
-                    </div>
-                </div>
-                <div class="card">
-                    <div>
-                        <div class="step-num">3</div>
-                        <h3>Salís operando</h3>
-                        <p>Lo probás en funcionamiento real, ajustamos detalles y contás con soporte técnico directo.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="quick-box">
-            <h2>Armá tu consulta en 15 segundos</h2>
-            <p>Elegí tu rubro y qué querés resolver; te preparamos el mensaje directo para WhatsApp.</p>
-            <form class="quick-form" id="wspForm">
-                <div class="field">
-                    <label for="rubro">Rubro</label>
-                    <select id="rubro">
-                        <option value="Empresa o Distribuidora">Empresa o Distribuidora</option>
-                        <option value="Clínica o Centro de Salud">Clínica o Centro de Salud</option>
-                        <option value="Comercio o Gran Kiosco">Comercio o Gran Kiosco</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="objetivo">Prioridad principal</label>
-                    <select id="objetivo">
-                        <option value="automatizar pedidos y atención por WhatsApp">Pedidos y atención por WhatsApp</option>
-                        <option value="ordenar turnos y recordatorios">Turnos y recordatorios</option>
-                        <option value="controlar stock, caja y ventas">Control de stock, caja y ventas</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="nombre">Tu nombre o negocio (opcional)</label>
-                    <input type="text" id="nombre" placeholder="Ej: Distribuidora Sur">
-                </div>
-                <div class="field">
-                    <button type="submit" class="btn-wsp">Abrir en WhatsApp</button>
-                </div>
-            </form>
-        </section>
-
-        <div class="cta-box">
-            <h2>¿Querés ver cómo quedaría en tu negocio?</h2>
-            <p>Escribinos por WhatsApp, contanos qué rubro tenés y te mostramos una demostración práctica sin compromiso.</p>
-            <a class="btn-wsp" href="https://wa.me/{{ wsp }}?text=Hola%20Daniel%2C%20te%20escribo%20desde%20la%20web%20de%20NTB%20Sistemas%20a%20Medida%20C%C3%B3rdoba" target="_blank">
-                Hablar ahora por WhatsApp
-            </a>
+            <nav class="nav-links">
+                <a href="#soluciones" class="link">Soluciones</a>
+                <a href="#ventajas" class="link">Por qué a medida</a>
+                <a href="{{ wsp_general }}" target="_blank" rel="noopener" class="btn btn-wsp">
+                    Contactar por WhatsApp
+                </a>
+            </nav>
         </div>
+    </header>
 
-        <footer>
-            <p><strong>NTB — Sistemas a Medida Córdoba</strong> — Automatización de Ventas y Gestión por WhatsApp y Web</p>
-            <p>Desarrollo Full-Stack • Córdoba, Argentina</p>
-        </footer>
-    </div>
+    <main>
+        <!-- Hero -->
+        <section class="hero">
+            <div class="container">
+                <span class="location-pill">📍 Córdoba Capital e Interior Provincial</span>
+                <h1>Software de gestión y automatización <span>adaptado a tu negocio</span></h1>
+                <p>
+                    Dejá atrás las planillas sueltas y los sistemas enlatados que te obligan a cambiar tu forma de trabajar. Desarrollamos herramientas rápidas, claras y accesibles desde cualquier dispositivo.
+                </p>
+                <div class="hero-actions">
+                    <a href="{{ wsp_general }}" target="_blank" rel="noopener" class="btn btn-wsp">
+                        Solicitar asesoramiento sin cargo
+                    </a>
+                    <a href="#soluciones" class="btn btn-outline">
+                        Ver soluciones por rubro
+                    </a>
+                </div>
+            </div>
+        </section>
 
-    <a class="float-wsp" href="https://wa.me/{{ wsp }}?text=Hola%20Daniel%2C%20vengo%20de%20la%20web%20de%20NTB%20Sistemas%20y%20quiero%20hacer%20una%20consulta" target="_blank">
-        💬 WhatsApp
-    </a>
+        <!-- Soluciones por Rubro -->
+        <section id="soluciones">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Soluciones por Rubro</h2>
+                    <p>Módulos probados que personalizamos según la operatoria real de tu empresa, clínica o comercio.</p>
+                </div>
 
-    <script>
-        document.getElementById("wspForm").addEventListener("submit", function (e) {
-            e.preventDefault();
-            const rubro = document.getElementById("rubro").value;
-            const objetivo = document.getElementById("objetivo").value;
-            const nombre = document.getElementById("nombre").value.trim();
-            const origen = nombre ? ` (${nombre})` : "";
-            const texto = `Hola Daniel, soy de ${rubro}${origen} y me gustaría consultar para ${objetivo}.`;
-            const url = `https://wa.me/{{ wsp }}?text=${encodeURIComponent(texto)}`;
-            window.open(url, "_blank", "noopener,noreferrer");
-        });
-    </script>
+                <div class="grid-3">
+                    {% for item in soluciones %}
+                    <article class="card">
+                        <div>
+                            <div class="card-icon">{{ item.icono }}</div>
+                            <h3>{{ item.titulo }}</h3>
+                            <div class="card-sub">{{ item.subtitulo }}</div>
+                            <ul>
+                                {% for beneficio in item.beneficios %}
+                                <li>{{ beneficio }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <a href="{{ item.wsp_url }}" target="_blank" rel="noopener" class="btn btn-wsp">
+                            Consultar por este sistema
+                        </a>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Ventajas -->
+        <section id="ventajas" class="features-strip">
+            <div class="container">
+                <div class="section-header">
+                    <h2>¿Por qué elegir un desarrollo a medida?</h2>
+                    <p>Tecnología pensada para resolver cuellos de botella operativos desde el primer día.</p>
+                </div>
+                <div class="grid-3">
+                    <div class="feature-item">
+                        <h4>⚡ 100% Adaptado a tu flujo</h4>
+                        <p>No pagás por decenas de funciones que no usás. El sistema se construye exactamente alrededor de tus procesos y reglas de negocio.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>📱 Acceso web y desde el celular</h4>
+                        <p>Controlá tus cajas, turnos o depósitos en tiempo real desde la oficina, tu casa o cualquier lugar con conexión a internet.</p>
+                    </div>
+                    <div class="feature-item">
+                        <h4>🤝 Soporte directo en Córdoba</h4>
+                        <p>Trato directo con el equipo de desarrollo para capacitación, ajustes rápidos y evolución continua a medida que crece tu negocio.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Final -->
+        <section>
+            <div class="container">
+                <div class="cta-box">
+                    <h2>¿Tenés un proceso manual que te hace perder tiempo o dinero?</h2>
+                    <p>Contanos brevemente cómo trabajás hoy y te proponemos una solución concreta con tiempos y presupuesto claros.</p>
+                    <a href="{{ wsp_general }}" target="_blank" rel="noopener" class="btn btn-wsp">
+                        Hablar ahora por WhatsApp
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p><strong>NTB — Sistemas a Medida Córdoba</strong> · Desarrollo de Software de Gestión y Automatización · Córdoba, Argentina</p>
+        </div>
+    </footer>
 
 </body>
 </html>
 """
 
+
+def build_whatsapp_url(message: str) -> str:
+    return f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(message)}"
+
+
 @app.route("/")
-def home():
-    return render_template_string(HTML_TEMPLATE, wsp=WHATSAPP_NUMERO)
+def index():
+    soluciones_con_links = []
+    for sol in SOLUCIONES:
+        item = sol.copy()
+        item["wsp_url"] = build_whatsapp_url(sol["mensaje_wsp"])
+        soluciones_con_links.append(item)
+
+    wsp_general = build_whatsapp_url(
+        "Hola NTB! Visité su web y me gustaría consultar por el desarrollo de un sistema a medida."
+    )
+
+    return render_template_string(
+        HTML_TEMPLATE,
+        soluciones=soluciones_con_links,
+        wsp_general=wsp_general,
+    )
+
+
+@app.route("/health")
+def health():
+    return {"status": "ok"}, 200
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="0.0.0.0", port=port, debug=False)
+    app.run(host="0.0.0.0", port=port)
